@@ -1,0 +1,37 @@
+{
+  "_note": "Curated demo rules for the capstone. Have a pharmacist or clinician review before any real-world use. Add rules here, not in code.",
+  "class_labels": {
+    "nsaid": "NSAID (nonsteroidal anti-inflammatory drug)",
+    "anticoagulant": "anticoagulant (blood thinner)"
+  },
+  "classes": {
+    "nsaid": ["ibuprofen", "naproxen", "aspirin", "ketorolac", "diclofenac", "meloxicam", "celecoxib", "indomethacin", "etodolac", "nabumetone"],
+    "anticoagulant": ["warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "heparin", "enoxaparin"]
+  },
+  "same_class_overlap": {
+    "nsaid": {
+      "severity": "high",
+      "detail": "Taking more than one NSAID together adds the same risks (stomach bleeding, kidney strain, raised blood pressure) without adding pain relief."
+    }
+  },
+  "pair_rules": [
+    {
+      "classes": ["nsaid", "anticoagulant"],
+      "severity": "high",
+      "title": "NSAID with a blood thinner",
+      "detail": "NSAIDs can irritate the stomach lining and affect platelets, which raises bleeding risk when combined with a blood thinner."
+    },
+    {
+      "ingredients": ["acetaminophen", "warfarin"],
+      "severity": "moderate",
+      "title": "Acetaminophen with warfarin",
+      "detail": "Regular or high-dose acetaminophen use can raise INR in people taking warfarin. Ask a pharmacist before using it regularly."
+    }
+  ],
+  "dose_limits": {
+    "acetaminophen": {"label_max_mg": 3000, "absolute_max_mg": 4000},
+    "ibuprofen":     {"label_max_mg": 1200, "absolute_max_mg": 3200},
+    "naproxen":      {"label_max_mg": 660,  "absolute_max_mg": 1250},
+    "aspirin":       {"label_max_mg": 4000, "absolute_max_mg": 4000}
+  }
+}
