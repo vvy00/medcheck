@@ -3,6 +3,7 @@
 import { useState } from "react";
 import MedicationForm from "../components/MedicationForm";
 import Results from "../components/Results";
+import History from "../components/History";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -42,6 +43,7 @@ export default function Home() {
         <MedicationForm onSubmit={analyze} loading={loading} />
         <Results result={result} loading={loading} error={error} />
       </div>
+      <History apiUrl={API} refreshKey={result?.history_id} onSelect={setResult} />
     </main>
   );
 }

@@ -5,7 +5,8 @@ Maps to the four layers in the project flowchart.
 ## 1. Client (`frontend/`)
 - `app/page.js`: holds state, calls `POST /api/analyze`.
 - `components/MedicationForm.js`: editable medication rows (name, optional dose mg, optional times/day) and example chips.
-- `components/Results.js`: overall banner, flag cards (severity shown as text and colour), the **ingredient ledger** (daily mg vs label limit and maximum), and collapsible FDA excerpts.
+- `components/Results.js`: overall banner, flag cards (severity shown as text and colour), the **ingredient ledger** (daily mg vs label limit and maximum), and collapsible FDA excerpts (warnings, drug interactions, dosing).
+- `components/History.js`: recent checks from `GET /api/history`; select one to reopen it.
 
 ## 2. Backend (`backend/app/`)
 

@@ -70,7 +70,7 @@ class Orchestrator:
                     continue
                 self.store.cache_set(key, label)
             if label:
-                excerpts[name] = {k: v[:EXCERPT_CHARS] for k, v in label.items() if k != "dosage_and_administration"}
+                excerpts[name] = {k: v[:EXCERPT_CHARS] for k, v in label.items()}
         return excerpts
 
     # -- step 4 ---------------------------------------------------------
