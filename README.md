@@ -29,23 +29,65 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module-by-module detail and
 
 ## Run it
 
-**Backend** (Python 3.10+):
+You need two terminals open at once: one for the backend and one for the website. Then open http://localhost:3000.
+
+### Windows (PowerShell)
+
+**Backend** (Python 3.10+), terminal 1:
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+API docs are at http://127.0.0.1:8000/docs.
+
+**Frontend** (Node 18+), terminal 2:
+```powershell
+cd frontend
+copy .env.local.example .env.local
+npm install
+npm run dev
+```
+
+If PowerShell blocks the activate script, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
+
+**Tests** (no network needed):
+```powershell
+cd backend
+.venv\Scripts\Activate.ps1
+pytest
+```
+
+### Mac / Linux
+
+**Backend**, terminal 1:
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp ../.env.example .env        # optional: add LLM keys
-uvicorn app.main:app --reload  # http://localhost:8000/docs
+uvicorn app.main:app --reload
 ```
 
-**Frontend** (Node 18+):
+**Frontend**, terminal 2:
 ```bash
 cd frontend
 cp .env.local.example .env.local
 npm install
-npm run dev                    # http://localhost:3000
+npm run dev
 ```
 
+**Tests:**
+```bash
+cd backend && pytest
+```
+
+### Troubleshooting
+
+- **"Failed to fetch" on the page:** the backend isn't running, or the page can't reach it. Make sure terminal 1 is running, then set `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000` in `frontend/.env.local` and restart `npm run dev`.
+- Run the one-time setup lines (`python -m venv`, `pip install`, `npm install`, copying `.env.local.example`) only once. After that, just run the `uvicorn` and `npm run dev` commands.
 **Tests** (no network needed):
 ```bash
 cd backend && pytest           # or: python -m unittest discover -s tests -t .
