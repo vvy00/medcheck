@@ -60,6 +60,8 @@ cd backend
 pytest
 ```
 
+If `pytest` isn't found, use `python -m unittest discover -s tests -t .` instead.
+
 ### Mac / Linux
 
 **Backend**, terminal 1:
@@ -88,10 +90,6 @@ cd backend && pytest
 
 - **"Failed to fetch" on the page:** the backend isn't running, or the page can't reach it. Make sure terminal 1 is running, then set `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000` in `frontend/.env.local` and restart `npm run dev`.
 - Run the one-time setup lines (`python -m venv`, `pip install`, `npm install`, copying `.env.local.example`) only once. After that, just run the `uvicorn` and `npm run dev` commands.
-**Tests** (no network needed):
-```bash
-cd backend && pytest           # or: python -m unittest discover -s tests -t .
-```
 
 ## Repo layout
 
