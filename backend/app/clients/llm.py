@@ -48,7 +48,7 @@ def build_user_prompt(flags: list[dict], labels: dict) -> str:
 
 
 class GeminiClient:
-    DEFAULT_MODEL = "gemini-2.0-flash"  # verify the current model name in Google's docs
+    DEFAULT_MODEL = "gemini-flash-latest"  # alias for Google's current flash model; set LLM_MODEL to pin one
 
     def __init__(self, api_key: str, model: str | None = None, client: httpx.Client | None = None):
         self._key, self._model = api_key, model or self.DEFAULT_MODEL
@@ -61,17 +61,22 @@ class GeminiClient:
             "contents": [{"role": "user", "parts": [{"text": build_user_prompt(flags, labels)}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
         }
+        # The key goes in a header, never in the URL, so it cannot leak into error messages or logs.
         try:
-            resp = self._http.post(url, params={"key": self._key}, json=body)
-            resp.raise_for_status()
+            resp = self._http.post(url, headers={"x-goog-api-key": self._key}, json=body)
+        except httpx.HTTPError as exc:
+            raise LLMError(f"Gemini request failed ({type(exc).__name__})") from None
+        if resp.status_code != 200:
+            raise LLMError(f"Gemini returned HTTP {resp.status_code} for model '{self._model}': {resp.text[:300]}")
+        try:
             text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-        except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
-            raise LLMError(f"Gemini request failed: {exc}") from exc
+        except (KeyError, IndexError, ValueError):
+            raise LLMError("Gemini response had no text (it may have been blocked or empty)") from None
         return _extract_json(text)
 
 
 class OpenAIClient:
-    DEFAULT_MODEL = "gpt-4o-mini"  # verify the current model name in OpenAI's docs
+    DEFAULT_MODEL = "gpt-4o-mini"  # check OpenAI's docs for the current model name; set LLM_MODEL to override
 
     def __init__(self, api_key: str, model: str | None = None, client: httpx.Client | None = None):
         self._key, self._model = api_key, model or self.DEFAULT_MODEL
@@ -93,10 +98,14 @@ class OpenAIClient:
                 headers={"Authorization": f"Bearer {self._key}"},
                 json=body,
             )
-            resp.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise LLMError(f"OpenAI request failed ({type(exc).__name__})") from None
+        if resp.status_code != 200:
+            raise LLMError(f"OpenAI returned HTTP {resp.status_code} for model '{self._model}': {resp.text[:300]}")
+        try:
             text = resp.json()["choices"][0]["message"]["content"]
-        except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
-            raise LLMError(f"OpenAI request failed: {exc}") from exc
+        except (KeyError, IndexError, ValueError):
+            raise LLMError("OpenAI response had no text") from None
         return _extract_json(text)
 
 

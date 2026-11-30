@@ -1,4 +1,4 @@
-const LABEL = { high: "High priority", moderate: "Review", low: "Note", none: "No issues found" };
+const LABEL = { high: "High priority", moderate: "Review", low: "Note", none: "No flags found" };
 
 /** Overall banner, flag cards, then the ingredient ledger. */
 export default function Results({ result, loading, error }) {
@@ -82,6 +82,7 @@ function Ledger({ rows }) {
                 <b>{r.name}</b>
                 <span className="meta">from {r.sources.join(" + ")}</span>
               </div>
+              {r.classes?.length > 0 && <p className="meta">FDA class: {r.classes.join(", ")}</p>}
               {scale && r.total_daily_mg != null ? (
                 <>
                   <div className="bar" role="img" aria-label={`${r.total_daily_mg} mg per day. Label limit ${r.label_max_mg} mg. Maximum ${r.absolute_max_mg} mg.`}>

@@ -1,0 +1,12 @@
+{
+  "_note": "Fallback for discontinued or oddly indexed brand names that RxNorm does not resolve. Maps a lower-case brand name to the generic ingredients it contains. Only used when RxNorm finds nothing; each ingredient is then looked up in RxNorm as normal.",
+  "vicodin": ["hydrocodone", "acetaminophen"],
+  "vicodin es": ["hydrocodone", "acetaminophen"],
+  "vicodin hp": ["hydrocodone", "acetaminophen"],
+  "lortab": ["hydrocodone", "acetaminophen"],
+  "lorcet": ["hydrocodone", "acetaminophen"],
+  "norco": ["hydrocodone", "acetaminophen"],
+  "tylenol with codeine": ["codeine", "acetaminophen"],
+  "tylenol 3": ["codeine", "acetaminophen"],
+  "tylenol #3": ["codeine", "acetaminophen"]
+}

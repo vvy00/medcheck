@@ -3,6 +3,9 @@
 Docs: https://open.fda.gov/apis/try-the-api/
 An API key is optional; it only raises the rate limit.
 
+The label's ``openfda.pharm_class_epc`` (FDA Established Pharmacologic Class) is
+returned under ``_classes`` and used to classify drugs automatically.
+
 Note: ``openfda.rxcui`` on a label lists *product-level* RxCUIs, not
 ingredient RxCUIs, so we search by generic name instead and prefer labels
 whose only generic name is the ingredient we asked about.
@@ -27,7 +30,7 @@ class OpenFDAClient:
         self._http = client or httpx.Client(timeout=10.0)
 
     def label_for_ingredient(self, ingredient: str) -> dict | None:
-        """Return ``{section: text}`` for the best-matching label, or ``None`` if none found."""
+        """Return ``{section: text, "_classes": [...]}`` for the best-matching label, or ``None``."""
         params = {"search": f'openfda.generic_name:"{ingredient}"', "limit": 5}
         if self._key:
             params["api_key"] = self._key
@@ -47,4 +50,8 @@ class OpenFDAClient:
             return names == [ingredient.lower()]
 
         best = next((r for r in results if single_ingredient(r)), results[0])
-        return {s: " ".join(best[s]) for s in SECTIONS if best.get(s)}
+        label = {s: " ".join(best[s]) for s in SECTIONS if best.get(s)}
+        classes = best.get("openfda", {}).get("pharm_class_epc", [])
+        if classes:
+            label["_classes"] = list(classes)  # e.g. ["Benzodiazepine [EPC]"]; "_" keys are not label text
+        return label

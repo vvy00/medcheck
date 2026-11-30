@@ -2,36 +2,434 @@
   "_note": "Curated demo rules for the capstone. Have a pharmacist or clinician review before any real-world use. Add rules here, not in code.",
   "class_labels": {
     "nsaid": "NSAID (nonsteroidal anti-inflammatory drug)",
-    "anticoagulant": "anticoagulant (blood thinner)"
+    "anticoagulant": "anticoagulant (blood thinner)",
+    "opioid": "opioid pain medication",
+    "benzodiazepine": "benzodiazepine (sedative)",
+    "serotonergic_antidepressant": "SSRI or SNRI antidepressant",
+    "serotonergic_opioid": "opioid that affects serotonin",
+    "sedating_antihistamine": "sedating antihistamine",
+    "ace_inhibitor": "ACE inhibitor (blood pressure medicine)",
+    "arb": "ARB (blood pressure medicine)"
   },
   "classes": {
-    "nsaid": ["ibuprofen", "naproxen", "aspirin", "ketorolac", "diclofenac", "meloxicam", "celecoxib", "indomethacin", "etodolac", "nabumetone"],
-    "anticoagulant": ["warfarin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "heparin", "enoxaparin"]
+    "nsaid": [
+      "ibuprofen",
+      "naproxen",
+      "aspirin",
+      "ketorolac",
+      "diclofenac",
+      "meloxicam",
+      "celecoxib",
+      "indomethacin",
+      "etodolac",
+      "nabumetone"
+    ],
+    "anticoagulant": [
+      "warfarin",
+      "apixaban",
+      "rivaroxaban",
+      "dabigatran",
+      "edoxaban",
+      "heparin",
+      "enoxaparin"
+    ],
+    "opioid": [
+      "oxycodone",
+      "hydrocodone",
+      "morphine",
+      "codeine",
+      "tramadol",
+      "fentanyl",
+      "hydromorphone",
+      "methadone",
+      "oxymorphone",
+      "tapentadol",
+      "buprenorphine"
+    ],
+    "benzodiazepine": [
+      "alprazolam",
+      "diazepam",
+      "lorazepam",
+      "clonazepam",
+      "temazepam",
+      "midazolam",
+      "chlordiazepoxide",
+      "oxazepam",
+      "triazolam",
+      "clobazam"
+    ],
+    "serotonergic_antidepressant": [
+      "sertraline",
+      "fluoxetine",
+      "escitalopram",
+      "citalopram",
+      "paroxetine",
+      "fluvoxamine",
+      "duloxetine",
+      "venlafaxine",
+      "desvenlafaxine"
+    ],
+    "serotonergic_opioid": [
+      "tramadol",
+      "meperidine",
+      "tapentadol",
+      "methadone"
+    ],
+    "sedating_antihistamine": [
+      "diphenhydramine",
+      "doxylamine",
+      "hydroxyzine",
+      "chlorpheniramine"
+    ],
+    "lithium": [
+      "lithium"
+    ],
+    "colchicine": [
+      "colchicine"
+    ],
+    "strong_cyp3a4_inhibitor": [
+      "clarithromycin",
+      "itraconazole",
+      "ketoconazole",
+      "ritonavir"
+    ],
+    "ace_inhibitor": [
+      "lisinopril",
+      "enalapril",
+      "ramipril",
+      "benazepril",
+      "captopril",
+      "quinapril",
+      "fosinopril",
+      "perindopril"
+    ],
+    "arb": [
+      "losartan",
+      "valsartan",
+      "irbesartan",
+      "olmesartan",
+      "candesartan",
+      "telmisartan",
+      "azilsartan"
+    ],
+    "potassium_sparing": [
+      "spironolactone",
+      "eplerenone",
+      "triamterene",
+      "amiloride"
+    ],
+    "pde5_inhibitor": [
+      "sildenafil",
+      "tadalafil",
+      "vardenafil",
+      "avanafil"
+    ],
+    "nitrate": [
+      "nitroglycerin",
+      "isosorbide mononitrate",
+      "isosorbide dinitrate"
+    ],
+    "statin_cyp3a4_sensitive": [
+      "simvastatin",
+      "lovastatin"
+    ],
+    "maoi": [
+      "phenelzine",
+      "tranylcypromine",
+      "isocarboxazid",
+      "selegiline",
+      "linezolid"
+    ],
+    "warfarin": [
+      "warfarin"
+    ],
+    "inr_raising_antimicrobial": [
+      "fluconazole",
+      "metronidazole",
+      "sulfamethoxazole"
+    ],
+    "gabapentinoid": [
+      "gabapentin",
+      "pregabalin"
+    ]
   },
   "same_class_overlap": {
     "nsaid": {
       "severity": "high",
       "detail": "Taking more than one NSAID together adds the same risks (stomach bleeding, kidney strain, raised blood pressure) without adding pain relief."
+    },
+    "opioid": {
+      "severity": "moderate",
+      "detail": "Taking more than one opioid together raises the risk of sedation and slowed breathing, and often means doubled-up pain treatment."
+    },
+    "benzodiazepine": {
+      "severity": "moderate",
+      "detail": "Taking more than one benzodiazepine together adds sedation and breathing risks without a clear benefit."
+    },
+    "serotonergic_antidepressant": {
+      "severity": "moderate",
+      "detail": "Taking more than one of these antidepressants together raises the risk of serotonin syndrome (agitation, fast heartbeat, fever, muscle rigidity)."
     }
   },
   "pair_rules": [
     {
-      "classes": ["nsaid", "anticoagulant"],
+      "classes": [
+        "opioid",
+        "benzodiazepine"
+      ],
+      "severity": "high",
+      "title": "Opioid with a benzodiazepine",
+      "detail": "Combining these can cause extreme drowsiness, slowed or stopped breathing, coma and death. The FDA requires a boxed warning about this combination."
+    },
+    {
+      "classes": [
+        "serotonergic_antidepressant",
+        "serotonergic_opioid"
+      ],
+      "severity": "high",
+      "title": "Antidepressant with tramadol or a similar opioid",
+      "detail": "This combination can cause serotonin syndrome (agitation, fast heartbeat, fever, muscle rigidity) and raises seizure risk. Ask the prescriber before combining them."
+    },
+    {
+      "classes": [
+        "sedating_antihistamine",
+        "benzodiazepine"
+      ],
+      "severity": "moderate",
+      "title": "Sedating antihistamine with a benzodiazepine",
+      "detail": "Both cause drowsiness. Together they can cause heavy sedation, confusion and impaired breathing or coordination, especially in older adults."
+    },
+    {
+      "classes": [
+        "sedating_antihistamine",
+        "opioid"
+      ],
+      "severity": "moderate",
+      "title": "Sedating antihistamine with an opioid",
+      "detail": "Both cause drowsiness and can slow breathing. Together the effects add up."
+    },
+    {
+      "classes": [
+        "nsaid",
+        "lithium"
+      ],
+      "severity": "high",
+      "title": "NSAID with lithium",
+      "detail": "NSAIDs can raise lithium levels in the blood, which can lead to lithium toxicity (tremor, confusion, vomiting). Lithium levels usually need monitoring if this is used."
+    },
+    {
+      "classes": [
+        "strong_cyp3a4_inhibitor",
+        "colchicine"
+      ],
+      "severity": "high",
+      "title": "Colchicine with a strong CYP3A4 inhibitor",
+      "detail": "These drugs can sharply raise colchicine levels, causing serious and sometimes fatal toxicity. The colchicine dose usually must be reduced, and the combination is avoided in people with kidney or liver problems."
+    },
+    {
+      "classes": [
+        "nsaid",
+        "anticoagulant"
+      ],
       "severity": "high",
       "title": "NSAID with a blood thinner",
       "detail": "NSAIDs can irritate the stomach lining and affect platelets, which raises bleeding risk when combined with a blood thinner."
     },
     {
-      "ingredients": ["acetaminophen", "warfarin"],
+      "ingredients": [
+        "acetaminophen",
+        "warfarin"
+      ],
       "severity": "moderate",
       "title": "Acetaminophen with warfarin",
       "detail": "Regular or high-dose acetaminophen use can raise INR in people taking warfarin. Ask a pharmacist before using it regularly."
+    },
+    {
+      "classes": [
+        "pde5_inhibitor",
+        "nitrate"
+      ],
+      "severity": "high",
+      "title": "Erectile dysfunction drug with a nitrate",
+      "detail": "This combination can cause a sudden, dangerous drop in blood pressure. It is contraindicated on the FDA labels."
+    },
+    {
+      "classes": [
+        "statin_cyp3a4_sensitive",
+        "strong_cyp3a4_inhibitor"
+      ],
+      "severity": "high",
+      "title": "Simvastatin or lovastatin with a strong CYP3A4 inhibitor",
+      "detail": "These drugs raise statin levels sharply, which increases the risk of serious muscle damage (rhabdomyolysis). The FDA labels advise against this combination."
+    },
+    {
+      "classes": [
+        "maoi",
+        "serotonergic_antidepressant"
+      ],
+      "severity": "high",
+      "title": "MAO inhibitor with an antidepressant",
+      "detail": "This can cause serotonin syndrome, which can be life-threatening. These combinations are generally contraindicated."
+    },
+    {
+      "classes": [
+        "maoi",
+        "serotonergic_opioid"
+      ],
+      "severity": "high",
+      "title": "MAO inhibitor with tramadol or a similar opioid",
+      "detail": "This can cause serotonin syndrome, which can be life-threatening. These combinations are generally contraindicated."
+    },
+    {
+      "classes": [
+        "warfarin",
+        "inr_raising_antimicrobial"
+      ],
+      "severity": "high",
+      "title": "Warfarin with an antibiotic or antifungal that raises INR",
+      "detail": "These drugs can make warfarin work much more strongly, raising the risk of serious bleeding. INR (blood clotting) monitoring is normally needed."
+    },
+    {
+      "classes": [
+        "ace_inhibitor",
+        "arb"
+      ],
+      "severity": "moderate",
+      "title": "ACE inhibitor with an ARB",
+      "detail": "Using both together can raise potassium and strain the kidneys, and usually adds little benefit. Ask the prescriber whether both are intended."
+    },
+    {
+      "classes": [
+        "ace_inhibitor",
+        "potassium_sparing"
+      ],
+      "severity": "moderate",
+      "title": "ACE inhibitor with a potassium-sparing diuretic",
+      "detail": "Both raise potassium, which can reach dangerous levels, especially with kidney problems. Potassium levels usually need monitoring."
+    },
+    {
+      "classes": [
+        "arb",
+        "potassium_sparing"
+      ],
+      "severity": "moderate",
+      "title": "ARB with a potassium-sparing diuretic",
+      "detail": "Both raise potassium, which can reach dangerous levels, especially with kidney problems. Potassium levels usually need monitoring."
+    },
+    {
+      "classes": [
+        "nsaid",
+        "ace_inhibitor"
+      ],
+      "severity": "moderate",
+      "title": "NSAID with an ACE inhibitor",
+      "detail": "NSAIDs can blunt the blood-pressure effect and strain the kidneys when combined with this type of blood pressure medicine."
+    },
+    {
+      "classes": [
+        "nsaid",
+        "arb"
+      ],
+      "severity": "moderate",
+      "title": "NSAID with an ARB",
+      "detail": "NSAIDs can blunt the blood-pressure effect and strain the kidneys when combined with this type of blood pressure medicine."
+    },
+    {
+      "classes": [
+        "gabapentinoid",
+        "opioid"
+      ],
+      "severity": "moderate",
+      "title": "Gabapentin or pregabalin with an opioid",
+      "detail": "Together they can increase drowsiness and the risk of slowed breathing. The FDA has warned about this combination."
     }
   ],
   "dose_limits": {
-    "acetaminophen": {"label_max_mg": 3000, "absolute_max_mg": 4000},
-    "ibuprofen":     {"label_max_mg": 1200, "absolute_max_mg": 3200},
-    "naproxen":      {"label_max_mg": 660,  "absolute_max_mg": 1250},
-    "aspirin":       {"label_max_mg": 4000, "absolute_max_mg": 4000}
-  }
+    "acetaminophen": {
+      "label_max_mg": 3000,
+      "absolute_max_mg": 4000
+    },
+    "ibuprofen": {
+      "label_max_mg": 1200,
+      "absolute_max_mg": 3200
+    },
+    "naproxen": {
+      "label_max_mg": 660,
+      "absolute_max_mg": 1250
+    },
+    "aspirin": {
+      "label_max_mg": 4000,
+      "absolute_max_mg": 4000
+    }
+  },
+  "class_terms": {
+    "nsaid": [
+      "nsaid",
+      "nsaids",
+      "nonsteroidal anti-inflammatory"
+    ],
+    "anticoagulant": [
+      "anticoagulant",
+      "anticoagulants",
+      "blood thinner",
+      "blood thinners"
+    ],
+    "opioid": [
+      "opioid",
+      "opioids"
+    ],
+    "benzodiazepine": [
+      "benzodiazepine",
+      "benzodiazepines"
+    ],
+    "serotonergic_antidepressant": [
+      "ssri",
+      "ssris",
+      "snri",
+      "snris",
+      "serotonergic"
+    ],
+    "serotonergic_opioid": [
+      "tramadol"
+    ],
+    "ace_inhibitor": [
+      "ace inhibitor",
+      "ace inhibitors"
+    ],
+    "arb": [
+      "angiotensin receptor blocker",
+      "angiotensin receptor blockers"
+    ],
+    "nitrate": [
+      "nitrate",
+      "nitrates"
+    ],
+    "pde5_inhibitor": [
+      "pde5 inhibitor",
+      "pde5 inhibitors"
+    ],
+    "maoi": [
+      "maoi",
+      "maois",
+      "monoamine oxidase inhibitor",
+      "monoamine oxidase inhibitors"
+    ]
+  },
+  "epc_map": {
+    "benzodiazepine": "benzodiazepine",
+    "opioid agonist": "opioid",
+    "serotonin reuptake inhibitor": "serotonergic_antidepressant",
+    "serotonin and norepinephrine reuptake inhibitor": "serotonergic_antidepressant",
+    "nonsteroidal anti-inflammatory": "nsaid",
+    "vitamin k antagonist": "anticoagulant",
+    "factor xa inhibitor": "anticoagulant",
+    "thrombin inhibitor": "anticoagulant",
+    "anticoagulant": "anticoagulant",
+    "angiotensin converting enzyme inhibitor": "ace_inhibitor",
+    "angiotensin 2 receptor blocker": "arb",
+    "aldosterone antagonist": "potassium_sparing",
+    "phosphodiesterase 5 inhibitor": "pde5_inhibitor",
+    "nitrate vasodilator": "nitrate"
+  },
+  "ignore_fda_classes": []
 }

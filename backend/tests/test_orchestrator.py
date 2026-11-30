@@ -84,6 +84,7 @@ class OrchestratorTests(unittest.TestCase):
     def test_malformed_llm_output_falls_back(self):
         out = build(FakeLLM({"nonsense": True})).analyze(ITEMS)
         self.assertEqual(out["explanation_source"], "template")
+        self.assertIn("LLM not used", out["explanation_note"])
 
     def test_incomplete_llm_output_falls_back(self):
         # Advil + Excedrin + Tylenol raises 2 flags; the LLM only explains one of them.
@@ -104,6 +105,52 @@ class OrchestratorTests(unittest.TestCase):
         orch.analyze(ITEMS)
         orch.analyze(ITEMS)
         self.assertEqual(orch.rxnorm.calls, 2)  # one per drug, not per request
+
+    def test_label_text_catches_pair_missing_from_rules(self):
+        class Rx(FakeRxNorm):
+            DATA = {
+                "glucophage": {"rxcui": "10", "name": "Glucophage", "ingredients": [{"rxcui": "6809", "name": "metformin"}]},
+                "tagamet": {"rxcui": "11", "name": "Tagamet", "ingredients": [{"rxcui": "2756", "name": "cimetidine"}]},
+            }
+
+        class Fda(FakeFDA):
+            def label_for_ingredient(self, name):
+                if name == "metformin":
+                    return {"drug_interactions": "Cimetidine raises metformin levels. " + "x" * 2000, "_classes": ["Biguanide [EPC]"]}
+                return {"warnings": "none"}
+
+        orch = Orchestrator(Rx(), Fda(), Store(":memory:"))
+        out = orch.analyze([{"name": "Glucophage"}, {"name": "Tagamet"}])
+        self.assertEqual(out["risk_level"], "moderate")
+        self.assertEqual([f["code"] for f in out["flags"]], ["LABEL_MENTION"])
+        # the engine saw the full text, but the UI only gets a short excerpt
+        self.assertLessEqual(len(out["label_excerpts"]["metformin"]["drug_interactions"]), 600)
+        self.assertNotIn("_classes", out["label_excerpts"]["metformin"])
+        row = next(r for r in out["ingredient_summary"] if r["name"] == "metformin")
+        self.assertEqual(row["classes"], ["Biguanide"])
+
+    def test_clean_result_says_it_is_not_proof_of_safety(self):
+        out = build().analyze([{"name": "Advil"}])
+        self.assertEqual(out["risk_level"], "none")
+        self.assertIn("does not prove", out["summary"])
+
+    def test_unresolved_brand_falls_back_to_alias_table(self):
+        class Rx(FakeRxNorm):
+            DATA = {
+                "hydrocodone": {"rxcui": "5489", "name": "hydrocodone", "ingredients": [{"rxcui": "5489", "name": "hydrocodone"}]},
+                "acetaminophen": {"rxcui": "161", "name": "acetaminophen", "ingredients": [{"rxcui": "161", "name": "acetaminophen"}]},
+                "valium": {"rxcui": "3322", "name": "Valium", "ingredients": [{"rxcui": "3322", "name": "diazepam"}]},
+            }  # note: no "vicodin" entry, like the real RxNorm miss
+
+        out = Orchestrator(Rx(), FakeFDA(), Store(":memory:")).analyze([{"name": "Valium"}, {"name": "Vicodin"}])
+        vicodin = out["medications"][1]
+        self.assertTrue(vicodin["recognized"])
+        self.assertEqual(vicodin["ingredients"], ["hydrocodone", "acetaminophen"])
+        self.assertEqual(out["risk_level"], "high")  # opioid + benzodiazepine
+
+    def test_unknown_name_without_alias_is_still_unrecognized(self):
+        out = build().analyze([{"name": "Vicodin"}])  # FakeRxNorm knows nothing about it, and no ingredient lookups succeed
+        self.assertFalse(out["medications"][0]["recognized"])
 
     def test_history_is_saved(self):
         orch = build()
