@@ -27,6 +27,11 @@ export default function Results({ result, loading, error }) {
         <strong>{LABEL[result.risk_level]}</strong>
         <p>{result.summary}</p>
       </div>
+      <p className="meta source">
+        {result.explanation_source === "llm"
+          ? "The summary above and the explanations on this page were written by an AI model from the rules' findings and FDA label text. The warnings themselves come from fixed rules, not the AI."
+          : "The summary and explanations on this page come from the built-in rules. AI explanations are turned off."}
+      </p>
 
       {result.flags.length > 0 && (
         <ul className="flags">
