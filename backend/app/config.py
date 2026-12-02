@@ -13,6 +13,7 @@ from dataclasses import dataclass
 class Settings:
     database_path: str = "./medcheck.sqlite3"
     cache_ttl_seconds: int = 7 * 24 * 3600
+    history_enabled: bool = True
     cors_origins: tuple[str, ...] = ("http://localhost:3000",)
     openfda_api_key: str | None = None
     llm_provider: str = "none"  # none | gemini | openai
@@ -24,8 +25,12 @@ class Settings:
 def load_settings() -> Settings:
     """Build ``Settings`` from the process environment."""
     env = os.environ.get
+    # On Vercel the disk is read-only except /tmp, and instances do not share files, so history
+    # (which would also be visible to every visitor on a public site) is off unless switched on.
+    on_vercel = bool(env("VERCEL"))
     return Settings(
-        database_path=env("DATABASE_PATH", "./medcheck.sqlite3"),
+        database_path=env("DATABASE_PATH", "/tmp/medcheck.sqlite3" if on_vercel else "./medcheck.sqlite3"),
+        history_enabled=env("HISTORY_ENABLED", "false" if on_vercel else "true").strip().lower() in ("1", "true", "yes"),
         cache_ttl_seconds=int(env("CACHE_TTL_SECONDS", str(7 * 24 * 3600))),
         cors_origins=tuple(
             o.strip() for o in env("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()

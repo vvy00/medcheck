@@ -44,10 +44,11 @@ def load_aliases(path: Path = ALIASES_PATH) -> dict[str, list[str]]:
 
 
 class Orchestrator:
-    def __init__(self, rxnorm, openfda, store, llm=None, rules: dict | None = None, aliases: dict | None = None):
+    def __init__(self, rxnorm, openfda, store, llm=None, rules: dict | None = None, aliases: dict | None = None, keep_history: bool = True):
         self.rxnorm, self.openfda, self.store, self.llm = rxnorm, openfda, store, llm
         self.rules = rules or load_rules()
         self.aliases = load_aliases() if aliases is None else aliases
+        self.keep_history = keep_history
 
     # -- step 1 ---------------------------------------------------------
     def _normalize(self, item: dict) -> Medication:
@@ -171,5 +172,5 @@ class Orchestrator:
             "label_excerpts": excerpts,
             "disclaimer": DISCLAIMER,
         }
-        response["history_id"] = self.store.save_history({"medications": items}, response)
+        response["history_id"] = self.store.save_history({"medications": items}, response) if self.keep_history else None
         return response

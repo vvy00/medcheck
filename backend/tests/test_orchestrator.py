@@ -152,6 +152,12 @@ class OrchestratorTests(unittest.TestCase):
         out = build().analyze([{"name": "Vicodin"}])  # FakeRxNorm knows nothing about it, and no ingredient lookups succeed
         self.assertFalse(out["medications"][0]["recognized"])
 
+    def test_history_can_be_turned_off(self):
+        orch = Orchestrator(FakeRxNorm(), FakeFDA(), Store(":memory:"), keep_history=False)
+        out = orch.analyze(ITEMS)
+        self.assertIsNone(out["history_id"])
+        self.assertEqual(orch.store.recent_history(), [])
+
     def test_history_is_saved(self):
         orch = build()
         out = orch.analyze(ITEMS)

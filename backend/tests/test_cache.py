@@ -18,6 +18,11 @@ class StoreTests(unittest.TestCase):
         s.cache_set("k", 1)
         self.assertEqual(s.cache_lookup("k"), (False, None))
 
+    def test_unwritable_path_falls_back_to_memory(self):
+        s = Store("/this/folder/does/not/exist/x.sqlite3")
+        s.cache_set("k", 1)
+        self.assertEqual(s.cache_get("k"), 1)
+
     def test_history_newest_first(self):
         s = Store(":memory:")
         s.save_history({"n": 1}, {"r": 1})

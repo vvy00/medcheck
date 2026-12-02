@@ -23,6 +23,7 @@ orchestrator = Orchestrator(
     openfda=OpenFDAClient(settings.openfda_api_key),
     store=Store(settings.database_path, settings.cache_ttl_seconds),
     llm=make_llm(settings.llm_provider, settings.llm_model, settings.gemini_api_key, settings.openai_api_key),
+    keep_history=settings.history_enabled,
 )
 
 app = FastAPI(title="MedCheck API", version="0.1.0")
@@ -46,7 +47,7 @@ class AnalyzeRequest(BaseModel):
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "llm": settings.llm_provider}
+    return {"status": "ok", "llm": settings.llm_provider, "history": settings.history_enabled}
 
 
 @app.post("/api/analyze")
@@ -60,5 +61,7 @@ def analyze(req: AnalyzeRequest) -> dict:
 
 @app.get("/api/history")
 def history(limit: int = 20) -> list[dict]:
-    """Most recent completed checks, newest first."""
+    """Most recent completed checks, newest first. Disabled (404) on public deployments."""
+    if not settings.history_enabled:
+        raise HTTPException(status_code=404, detail="History is turned off.")
     return orchestrator.store.recent_history(min(max(limit, 1), 100))

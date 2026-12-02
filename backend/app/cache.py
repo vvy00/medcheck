@@ -1,5 +1,8 @@
 """SQLite cache and check history (node 3 of the architecture).
 
+If the database file cannot be opened (for example on a read-only serverless disk),
+the store falls back to memory: the app still works, it just forgets on restart.
+
 Two tables:
     cache(key, value, expires_at)  JSON blobs from RxNorm / openFDA, with a TTL
     history(id, created_at, request, response)  every completed check
@@ -10,25 +13,37 @@ behind the same four methods.
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
 import threading
 import time
+
+log = logging.getLogger(__name__)
+
+SCHEMA = """
+    CREATE TABLE IF NOT EXISTS cache (
+        key TEXT PRIMARY KEY, value TEXT NOT NULL, expires_at REAL NOT NULL);
+    CREATE TABLE IF NOT EXISTS history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, created_at REAL NOT NULL,
+        request TEXT NOT NULL, response TEXT NOT NULL);
+"""
+
+
+def _open(path: str) -> sqlite3.Connection:
+    db = sqlite3.connect(path, check_same_thread=False)
+    db.executescript(SCHEMA)
+    return db
 
 
 class Store:
     def __init__(self, path: str = ":memory:", ttl_seconds: int = 7 * 24 * 3600):
         self.ttl = ttl_seconds
         self._lock = threading.Lock()  # FastAPI runs sync endpoints in a thread pool
-        self._db = sqlite3.connect(path, check_same_thread=False)
-        self._db.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS cache (
-                key TEXT PRIMARY KEY, value TEXT NOT NULL, expires_at REAL NOT NULL);
-            CREATE TABLE IF NOT EXISTS history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT, created_at REAL NOT NULL,
-                request TEXT NOT NULL, response TEXT NOT NULL);
-            """
-        )
+        try:
+            self._db = _open(path)
+        except sqlite3.OperationalError as exc:  # e.g. read-only disk on a serverless host
+            log.warning("Could not open %s (%s); using an in-memory cache instead", path, exc)
+            self._db = _open(":memory:")
 
     def cache_get(self, key: str):
         """Return the cached value, or ``None`` on a miss or expiry.
