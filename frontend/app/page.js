@@ -5,7 +5,11 @@ import MedicationForm from "../components/MedicationForm";
 import Results from "../components/Results";
 import History from "../components/History";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Where the backend lives:
+//  - NEXT_PUBLIC_API_URL if set (local development, or a separately hosted backend)
+//  - otherwise "" in production, meaning the same site (the Vercel Services setup serves /api/* itself)
+//  - otherwise the local backend
+const API = process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000");
 
 export default function Home() {
   const [result, setResult] = useState(null);
