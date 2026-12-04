@@ -29,7 +29,7 @@ Import the repo twice: one with **Root Directory** `backend`, one with `frontend
 
 ## What differs from running locally
 - **Serverless instances do not share files.** The SQLite cache lives in `/tmp` and is per instance: it speeds up warm requests but is forgotten on cold starts.
-- **History is off by default on Vercel** (`HISTORY_ENABLED=false`). It would not persist, and on a public site everyone would see each other's medication lists. Do not turn it on for a public deployment without adding per-user storage.
+- **Server-side history is off by default on Vercel** (`HISTORY_ENABLED=false`): it would not persist, and everyone would see each other's medication lists. The website instead keeps "Recent checks" in each visitor's own browser (localStorage), so nothing is shared. Do not turn the server history on for a public deployment without per-user storage.
 - **A public site with an LLM key lets anyone spend your quota.** Keep the AI off for the public deployment, or add rate limiting first.
 - **The first request after idle time is slower** (cold start).
 - Vercel Services is in beta, and its configuration format has changed before. If the build complains about `vercel.json`, check Vercel's current Services docs.

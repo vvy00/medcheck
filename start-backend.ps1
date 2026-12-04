@@ -8,6 +8,12 @@ $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "backend")
 . .\.venv\Scripts\Activate.ps1
 
+if (Test-Path ".\.env") {
+    Write-Host "Found backend\.env, using the settings saved there (AI explanations follow LLM_PROVIDER)."
+    uvicorn app.main:app --reload
+    exit
+}
+
 $answer = Read-Host "Turn on AI explanations with Gemini? (y/n)"
 if ($answer -eq "y") {
     $key = Read-Host "Paste your Gemini API key (it will not be shown)" -AsSecureString

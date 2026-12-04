@@ -14,9 +14,10 @@ from .cache import Store
 from .clients.llm import make_llm
 from .clients.openfda import OpenFDAClient
 from .clients.rxnorm import RxNormClient, RxNormError
-from .config import load_settings
+from .config import load_dotenv, load_settings
 from .orchestrator import Orchestrator
 
+load_dotenv()
 settings = load_settings()
 orchestrator = Orchestrator(
     rxnorm=RxNormClient(),

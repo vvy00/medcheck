@@ -3,7 +3,10 @@
 Maps to the four layers in the project flowchart.
 
 ## 1. Client (`frontend/`)
-- `app/page.js`: holds state, calls `POST /api/analyze`.
+Two pages:
+- `/` (`app/page.js`): landing page. Explains what MedCheck checks, how it works and what it cannot do, shows a real example result, and links to the checker.
+- `/check` (`app/check/page.js`): the checker. Holds state and calls `POST /api/analyze`. Links back to the landing page.
+
 - `components/MedicationForm.js`: editable medication rows (name, optional dose mg, optional times/day) and example chips.
 - `components/Results.js`: overall banner, flag cards (severity shown as text and colour), the **ingredient ledger** (daily mg vs label limit and maximum), and collapsible FDA excerpts (warnings, drug interactions, dosing).
 - `components/History.js`: recent checks from `GET /api/history`; select one to reopen it.
@@ -59,7 +62,7 @@ Response (abridged):
   "explanation_note": "why template text was used, when an LLM is configured but failed (else null)",
   "medications": [{"input_name": "Advil", "resolved_name": "...", "rxcui": "...", "recognized": true, "ingredients": ["ibuprofen"]}],
   "ingredient_summary": [{"name": "ibuprofen", "sources": ["..."], "total_daily_mg": 1600, "label_max_mg": 1200, "absolute_max_mg": 3200}],
-  "flags": [{"code": "...", "severity": "...", "title": "...", "detail": "...", "ingredients": [], "medications": [], "explanation": "..."}],
+  "flags": [{"code": "...", "severity": "...", "title": "...", "detail": "...", "ingredients": [], "medications": [], "explanation": "...", "source": "rule|fda_label|fda_class|app", "emergency": "short urgent-help note or null"}],
   "label_excerpts": {"ibuprofen": {"warnings": "..."}},
   "disclaimer": "...",
   "history_id": 1
@@ -83,3 +86,10 @@ Class-level rules need to know which class each drug belongs to. Two sources fee
 FDA class names are also shown in the UI's ingredient list. If an FDA class causes noisy "same type of drug" notes, add its name to `ignore_fda_classes`.
 
 Limits: classification tells the engine *what a drug is*; someone still has to decide which class pairs are dangerous, so only the pairs written in `pair_rules` are flagged. A drug openFDA does not classify falls back to the curated lists.
+
+## 7. Frontend features
+- **Warning source**: every flag carries `source` (`rule`, `fda_label`, `fda_class`, `app`) and the UI explains it under "Where did this warning come from?".
+- **Emergency note**: a pair rule in `rules.json` may carry a short `emergency` text, shown with that flag. Have a clinician review these.
+- **Private history**: recent checks and the last medication list are kept in the visitor's browser only (localStorage).
+- **Loading steps** while a check runs, and a "Clear all" button on the form.
+- The "not medical advice" wording lives on the landing page ("What MedCheck can't do" and the footer) and under every result.

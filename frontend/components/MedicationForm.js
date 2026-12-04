@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MEDICATIONS, TIMES_PER_DAY, findMedication } from "../data/medications";
 
 const EXAMPLES = ["Advil", "Excedrin", "Warfarin"];
 const OTHER = "__other";
-const blank = () => ({ id: crypto.randomUUID(), name: "", dose: "", doseCustom: "", freq: "" });
+const STORAGE_KEY = "medcheck_rows";
+// Built-in crypto UUIDs only exist on secure (https or localhost) pages; a phone opening the site over a
+// plain http network address would crash on them, so use a simple counter-based id instead.
+let nextId = 0;
+const uid = () => `row-${Date.now().toString(36)}-${nextId++}`;
+const blank = () => ({ id: uid(), name: "", dose: "", doseCustom: "", freq: "" });
 
 /**
  * Medication list editor. Calls onSubmit with [{name, dose_mg?, frequency_per_day?}].
@@ -18,6 +23,16 @@ const blank = () => ({ id: crypto.randomUUID(), name: "", dose: "", doseCustom: 
  */
 export default function MedicationForm({ onSubmit, loading }) {
   const [rows, setRows] = useState([blank(), blank()]);
+
+  // The form always starts empty. An earlier version saved the last list; remove that old copy.
+  useEffect(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
 
   const update = (id, patch) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const remove = (id) => setRows((rs) => (rs.length > 1 ? rs.filter((r) => r.id !== id) : rs));
@@ -153,6 +168,9 @@ export default function MedicationForm({ onSubmit, loading }) {
       <div className="actions">
         <button type="button" className="secondary" onClick={() => setRows((rs) => [...rs, blank()])} disabled={rows.length >= 15}>
           Add medication
+        </button>
+        <button type="button" className="ghost" onClick={() => setRows([blank(), blank()])}>
+          Clear all
         </button>
         <button type="submit" className="primary" disabled={loading || filled === 0}>
           {loading ? "Checking…" : "Check medications"}

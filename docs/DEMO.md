@@ -11,6 +11,8 @@ Plan for about 5 minutes of talking plus live demo. Adjust to your time slot.
 - [ ] Check the repo on GitHub: no keys or `.env` files, README renders
 
 ## Live demo flow
+Start on the landing page (`/`). Read the headline and the "What MedCheck can't do" section aloud, then click **Check my medications** to open the checker. Type each pair below into the checker.
+
 | Step | Enter | What to say | You should see |
 |---|---|---|---|
 | 1. Dose check | Tylenol, 1000 mg, 5 times a day | "It adds up the daily total, so this person is above the maximum for acetaminophen." | High: 5,000 mg/day above the maximum |

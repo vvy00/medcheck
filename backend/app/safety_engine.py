@@ -114,9 +114,27 @@ class Flag:
     ingredients: list[str] = field(default_factory=list)
     medications: list[str] = field(default_factory=list)
     explanation: str | None = None
+    emergency: str | None = None  # short "when to get urgent help" note, from rules.json
+
+    # Where each kind of flag comes from, shown in the UI so every warning is traceable.
+    SOURCES = {
+        "PAIR_INTERACTION": "rule",
+        "CLASS_OVERLAP": "rule",
+        "DUPLICATE_INGREDIENT": "rule",
+        "DOSE_OVER_LIMIT": "rule",
+        "LABEL_MENTION": "fda_label",
+        "SAME_DRUG_CLASS": "fda_class",
+    }
+
+    @property
+    def source(self) -> str:
+        """rule | fda_label | fda_class | app (lookup problems and notes)."""
+        return self.SOURCES.get(self.code, "app")
 
     def to_dict(self) -> dict:
         return {
+            "source": self.source,
+            "emergency": self.emergency,
             "code": self.code,
             "severity": self.severity,
             "title": self.title,
@@ -311,6 +329,7 @@ def evaluate(meds: list[Medication], rules: dict | None = None, labels: dict | N
                     detail=f"{groups[a]['name']} + {groups[b]['name']}: {rule['detail']}",
                     ingredients=[groups[a]["name"], groups[b]["name"]],
                     medications=sorted({m.label for m in groups[a]["meds"] + groups[b]["meds"]}),
+                    emergency=rule.get("emergency"),
                 )
             )
 

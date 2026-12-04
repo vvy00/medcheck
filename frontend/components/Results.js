@@ -1,4 +1,35 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 const LABEL = { high: "High priority", moderate: "Review", low: "Note", none: "No flags found" };
+
+const STEPS = ["Identifying active ingredients…", "Reading FDA drug labels…", "Checking safety rules…", "Writing plain-English explanations…"];
+const SOURCE_TEXT = {
+  rule: "Built-in rule: this warning comes from a rule written in rules.json, not from the AI.",
+  fda_label: "FDA label text: one drug's official label mentions the other drug or its class. The matching sentence is quoted below.",
+  fda_class: "FDA drug class: both drugs are listed under the same FDA class. This is a note, not a known interaction.",
+  app: "Notice from the app about the lookup, not a drug warning.",
+};
+
+/** Cycles through what the app is doing so a slow check does not look frozen. */
+function LoadingSteps() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => Math.min(n + 1, STEPS.length - 1)), 2200);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="loading" role="status">
+      <div className="spinner" aria-hidden="true" />
+      <div>
+        <strong>Checking your medications</strong>
+        <p>{STEPS[i]}</p>
+        <p className="meta">The first check can take several seconds.</p>
+      </div>
+    </div>
+  );
+}
 
 /** Overall banner, flag cards, then the ingredient ledger. */
 export default function Results({ result, loading, error }) {
@@ -16,13 +47,14 @@ export default function Results({ result, loading, error }) {
     return (
       <section className="panel results empty" aria-live="polite">
         <h2>Results</h2>
-        <p>{loading ? "Checking your medications…" : "Add at least one medication and select “Check medications”."}</p>
+        {loading ? <LoadingSteps /> : <p>Add at least one medication to see results here.</p>}
       </section>
     );
   }
 
   return (
     <section className="panel results" aria-live="polite" aria-busy={loading}>
+      {loading && <LoadingSteps />}
       <div className={`banner sev-${result.risk_level}`}>
         <strong>{LABEL[result.risk_level]}</strong>
         <p>{result.summary}</p>
@@ -43,6 +75,16 @@ export default function Results({ result, loading, error }) {
               </div>
               <p>{f.explanation || f.detail}</p>
               {f.medications.length > 0 && <p className="meta">Involves: {f.medications.join(", ")}</p>}
+              {f.emergency && (
+                <p className="emergency" role="note">
+                  <strong>When to get urgent help:</strong> {f.emergency}
+                </p>
+              )}
+              <details className="why">
+                <summary>Where did this warning come from?</summary>
+                <p>{SOURCE_TEXT[f.source] || SOURCE_TEXT.app}</p>
+                <p className="meta">{f.detail}</p>
+              </details>
             </li>
           ))}
         </ul>

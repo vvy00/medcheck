@@ -84,6 +84,22 @@ class OpioidBenzodiazepine(unittest.TestCase):
         self.assertEqual([f.code for f in flags], ["CLASS_OVERLAP"])
 
 
+class SourceAndEmergency(unittest.TestCase):
+    def test_sources_by_kind(self):
+        rule = evaluate([med("Xanax", "alprazolam"), med("Percocet", "oxycodone", "acetaminophen")])[0]
+        self.assertEqual(rule.to_dict()["source"], "rule")
+        self.assertIn("breathing", rule.to_dict()["emergency"])
+        label = evaluate([med("A", "metformin"), med("B", "cimetidine")], labels={"metformin": {"warnings": "Avoid cimetidine."}})[0]
+        self.assertEqual(label.to_dict()["source"], "fda_label")
+        self.assertIsNone(label.to_dict()["emergency"])
+        unknown = evaluate([Medication(input_name="zzzz")])[0]
+        self.assertEqual(unknown.to_dict()["source"], "app")
+
+    def test_rule_without_emergency_text_has_none(self):
+        flags = evaluate([med("Lisinopril", "lisinopril"), med("Losartan", "losartan")])
+        self.assertIsNone(flags[0].to_dict()["emergency"])
+
+
 class ReportedCombinations(unittest.TestCase):
     """The ten combinations from the project checklist, using RxNorm-style ingredient names."""
 

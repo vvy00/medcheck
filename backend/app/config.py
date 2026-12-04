@@ -22,6 +22,29 @@ class Settings:
     openai_api_key: str | None = None
 
 
+def load_dotenv(path: str | None = None) -> None:
+    """Read KEY=VALUE lines from backend/.env into the environment (real env vars win).
+
+    Lets you save the Gemini key once instead of pasting it every time. The file is
+    ignored by git, so the key never reaches GitHub.
+    """
+    from pathlib import Path
+
+    file = Path(path) if path else Path(__file__).resolve().parent.parent / ".env"
+    try:
+        lines = file.read_text(encoding="utf-8-sig").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        value = value.strip().strip('"').strip("'")
+        if key.strip() and value:
+            os.environ.setdefault(key.strip(), value)
+
+
 def load_settings() -> Settings:
     """Build ``Settings`` from the process environment."""
     env = os.environ.get

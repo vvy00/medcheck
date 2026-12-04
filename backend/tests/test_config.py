@@ -29,3 +29,23 @@ class ConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LoadDotenvTests(unittest.TestCase):
+    def test_reads_values_and_real_env_wins(self):
+        import os, tempfile
+        from app.config import load_dotenv
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, ".env")
+            with open(f, "w", encoding="utf-8") as fh:
+                fh.write("# comment\nDOTENV_TEST_A=\"one\"\nDOTENV_TEST_B=two\nDOTENV_TEST_EMPTY=\n")
+            os.environ["DOTENV_TEST_B"] = "real"
+            try:
+                load_dotenv(f)
+                self.assertEqual(os.environ["DOTENV_TEST_A"], "one")
+                self.assertEqual(os.environ["DOTENV_TEST_B"], "real")
+                self.assertNotIn("DOTENV_TEST_EMPTY", os.environ)
+            finally:
+                for k in ("DOTENV_TEST_A", "DOTENV_TEST_B"):
+                    os.environ.pop(k, None)
+        load_dotenv(os.path.join("nonexistent", ".env"))  # missing file is fine
